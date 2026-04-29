@@ -1,0 +1,114 @@
+{
+  "name": "codesentient",
+  "displayName": "CodeSentient",
+  "description": "Local AI-powered code intelligence system for understanding and interacting with your codebase",
+  "version": "0.0.3",
+  "publisher": "mr-roy",
+  "keywords": [
+    "ai",
+    "ollama",
+    "local",
+    "assistant",
+    "code"
+  ],
+  "engines": {
+    "vscode": "^1.116.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:codesentient.openChat",
+    "onCommand:codesentient.explainFile",
+    "onView:codesentient.chatView"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codesentient.openChat",
+        "title": "Open CodeSentient Chat"
+      },
+      {
+        "command": "codesentient.explainFile",
+        "title": "Explain This File"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "codesentient.explainFile",
+          "when": "resourceScheme == file",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "codesentient.explainFile",
+          "when": "resourceScheme == file",
+          "group": "navigation"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codesentient-sidebar",
+          "title": "CodeSentient",
+          "icon": "media/codesentient-sidebar.svg"
+        }
+      ]
+    },
+    "views": {
+      "codesentient-sidebar": [
+        {
+          "type": "webview",
+          "id": "codesentient.chatView",
+          "name": "Chat"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CodeSentient",
+      "properties": {
+        "codesentient.engineUrl": {
+          "type": "string",
+          "default": "http://localhost:3000",
+          "description": "Base URL for the bundled local CodeSentient engine, or a custom external engine if you override it."
+        },
+        "codesentient.approvalMode": {
+          "type": "string",
+          "enum": ["safe", "auto"],
+          "default": "safe",
+          "description": "Controls how autonomous CodeSentient should behave for this workspace."
+        },
+        "codesentient.ollamaModel": {
+          "type": "string",
+          "default": "llama3",
+          "description": "Ollama model name used by CodeSentient, for example llama3, qwen2.5-coder:7b, deepseek-coder:6.7b, codellama:7b, or mistral:7b."
+        },
+        "codesentient.assistantMode": {
+          "type": "string",
+          "enum": ["chat", "agent", "team"],
+          "default": "chat",
+          "description": "Choose whether CodeSentient should respond as a normal coding chat, a single coding agent, or a coordinated multi-agent style team."
+        },
+        "codesentient.mcpServers": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Optional MCP server definitions for context and future tool wiring. Example: `{ \"filesystem\": { \"transport\": \"stdio\", \"command\": \"npx\", \"args\": [\"-y\", \"@modelcontextprotocol/server-filesystem\", \".\"], \"description\": \"Workspace file tools\", \"enabled\": true } }`"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./ && node scripts/bundle-engine.js",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.18",
+    "@types/vscode": "^1.116.0",
+    "typescript": "^5.9.3"
+  }
+}
